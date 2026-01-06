@@ -6,17 +6,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,15 +33,6 @@ import com.example.widgetflow.viewmodel.ListWidgetState
 import com.example.widgetflow.viewmodel.ListWidgetViewModel
 import com.example.widgetflow.viewmodel.ListWidgetViewModelFactory
 
-/**
- * Stateful List Widget composable.
- * Each instance has its own ViewModel, isolated by instanceId.
- * Handles Loading, Success, and Error states.
- *
- * @param instanceId Unique identifier for this list widget instance
- * @param viewModel ViewModel instance (created with instanceId as key)
- * @param modifier Modifier for styling
- */
 @Composable
 fun ListWidget(
     instanceId: String,
@@ -52,7 +43,6 @@ fun ListWidget(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsState()
-
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -64,28 +54,19 @@ fun ListWidget(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         when (val currentState = state) {
-            is ListWidgetState.Loading -> {
-                LoadingState()
-            }
-            is ListWidgetState.Success -> {
-                SuccessState(
-                    data = currentState.data,
-                    instanceId = instanceId
-                )
-            }
-            is ListWidgetState.Error -> {
-                ErrorState(
-                    message = currentState.message,
-                    onRetry = { viewModel.retry() }
-                )
-            }
+            is ListWidgetState.Loading -> LoadingState()
+            is ListWidgetState.Success -> SuccessState(
+                data = currentState.data,
+                instanceId = instanceId
+            )
+            is ListWidgetState.Error -> ErrorState(
+                message = currentState.message,
+                onRetry = { viewModel.retry() }
+            )
         }
     }
 }
 
-/**
- * Loading state UI.
- */
 @Composable
 private fun LoadingState() {
     Box(
@@ -112,9 +93,6 @@ private fun LoadingState() {
     }
 }
 
-/**
- * Success state UI - displays the list of items.
- */
 @Composable
 private fun SuccessState(
     data: List<ListWidgetConfig>,
@@ -126,30 +104,31 @@ private fun SuccessState(
             .background(AppColors.White)
             .padding(20.dp)
     ) {
-        // Header with blue accent
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 20.dp)
+                .padding(bottom = 20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
                 Text(
                     text = instanceId.replaceFirstChar { it.uppercase() },
                     color = AppColors.BlueDark,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.3f)
-                        .height(3.dp)
-                        .background(AppColors.Blue)
-                        .padding(top = 4.dp)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${data.size} items",
+                    color = AppColors.BlackLight,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
         }
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             data.forEachIndexed { index, item ->
                 ListItem(
@@ -161,9 +140,6 @@ private fun SuccessState(
     }
 }
 
-/**
- * Error state UI with retry option.
- */
 @Composable
 private fun ErrorState(
     message: String,
@@ -203,35 +179,64 @@ private fun ErrorState(
     }
 }
 
-/**
- * Individual list item card.
- */
 @Composable
 private fun ListItem(
     item: ListWidgetConfig,
+    index: Int,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = AppColors.BlueLight
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(AppColors.BlueLight)
-                .padding(16.dp)
-        ) {
-            Text(
-                text = "${item.name} ${item.surname}",
-                color = AppColors.Black,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                color = AppColors.White,
+                shape = RoundedCornerShape(12.dp)
             )
+            .border(
+                width = 1.dp,
+                color = AppColors.Blue.copy(alpha = 0.15f),
+                shape = RoundedCornerShape(12.dp)
+            )
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(
+                        color = AppColors.Blue.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(8.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = index.toString(),
+                    color = AppColors.BlueDark,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    text = item.name,
+                    color = AppColors.Black,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = item.surname,
+                    color = AppColors.BlackLight,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Normal
+                )
+            }
         }
     }
 }
-

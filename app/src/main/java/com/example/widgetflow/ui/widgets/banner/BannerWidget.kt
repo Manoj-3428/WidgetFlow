@@ -1,5 +1,6 @@
 package com.example.widgetflow.ui.widgets.banner
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,11 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,14 +29,6 @@ import com.example.widgetflow.data.BannerConfig
 import com.example.widgetflow.data.BannerDataGenerator
 import com.example.widgetflow.ui.theme.AppColors
 
-/**
- * Stateless Banner Widget composable.
- * Fully driven by data, no ViewModel required.
- * Uses instanceId to fetch and display banner data.
- *
- * @param instanceId Unique identifier for this banner widget instance
- * @param modifier Modifier for styling
- */
 @Composable
 fun BannerWidget(
     instanceId: String,
@@ -45,13 +36,11 @@ fun BannerWidget(
 ) {
     var banners by remember { mutableStateOf<List<BannerConfig>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-
     LaunchedEffect(instanceId) {
         isLoading = true
         banners = BannerDataGenerator.getBanner(instanceId)
         isLoading = false
     }
-
     if (isLoading) {
         Box(
             modifier = modifier
@@ -80,9 +69,6 @@ fun BannerWidget(
     }
 }
 
-/**
- * Individual banner item card.
- */
 @Composable
 private fun BannerItem(
     banner: BannerConfig,
@@ -103,7 +89,6 @@ private fun BannerItem(
                 .fillMaxWidth()
                 .background(AppColors.White)
         ) {
-            // Blue accent border effect
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -134,4 +119,3 @@ private fun BannerItem(
         }
     }
 }
-
